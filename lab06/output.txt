@@ -1,0 +1,129 @@
+bison -dy calc.y
+calc.y:15.14-15: warning: symbol ‘iE’ is used, but is not defined as a token and has no rules [-Wother]
+   15 | %type <ival> iE
+      |              ^~
+calc.y:16.14-15: warning: symbol ‘sE’ is used, but is not defined as a token and has no rules [-Wother]
+   16 | %type <sval> sE
+      |              ^~
+calc.y:18.29-30: error: $1 of ‘Exp’ has no declared type
+   18 | Exp : iExp { printf("%d\n", $1); }
+      |                             ^~
+calc.y:19.29-30: error: $1 of ‘Exp’ has no declared type
+   19 |     | sExp { printf("%s\n", $1); }
+      |                             ^~
+calc.y:21.25-26: error: $$ of ‘iExp’ has no declared type
+   21 | iExp : iExp '+' iTerm { $$ = $1 + $3; }
+      |                         ^~
+calc.y:21.30-31: error: $1 of ‘iExp’ has no declared type
+   21 | iExp : iExp '+' iTerm { $$ = $1 + $3; }
+      |                              ^~
+calc.y:21.35-36: error: $3 of ‘iExp’ has no declared type
+   21 | iExp : iExp '+' iTerm { $$ = $1 + $3; }
+      |                                   ^~
+calc.y:22.24-25: error: $$ of ‘iExp’ has no declared type
+   22 |      | iExp '-' iTerm{ $$ = $1 - $3; }
+      |                        ^~
+calc.y:22.29-30: error: $1 of ‘iExp’ has no declared type
+   22 |      | iExp '-' iTerm{ $$ = $1 - $3; }
+      |                             ^~
+calc.y:22.34-35: error: $3 of ‘iExp’ has no declared type
+   22 |      | iExp '-' iTerm{ $$ = $1 - $3; }
+      |                                  ^~
+calc.y:23.14-15: error: $$ of ‘iExp’ has no declared type
+   23 |      | iTerm{$$ = $1;}
+      |              ^~
+calc.y:23.19-20: error: $1 of ‘iExp’ has no declared type
+   23 |      | iTerm{$$ = $1;}
+      |                   ^~
+calc.y:25.28-29: error: $$ of ‘iTerm’ has no declared type
+   25 | iTerm : iTerm '*' iFact  { $$ = $1 * $3; }
+      |                            ^~
+calc.y:25.33-34: error: $1 of ‘iTerm’ has no declared type
+   25 | iTerm : iTerm '*' iFact  { $$ = $1 * $3; }
+      |                                 ^~
+calc.y:25.38-39: error: $3 of ‘iTerm’ has no declared type
+   25 | iTerm : iTerm '*' iFact  { $$ = $1 * $3; }
+      |                                      ^~
+calc.y:26.21-22: error: $$ of ‘iTerm’ has no declared type
+   26 | | iTerm '/' iFact { $$ = $1 / $3; }
+      |                     ^~
+calc.y:26.26-27: error: $1 of ‘iTerm’ has no declared type
+   26 | | iTerm '/' iFact { $$ = $1 / $3; }
+      |                          ^~
+calc.y:26.31-32: error: $3 of ‘iTerm’ has no declared type
+   26 | | iTerm '/' iFact { $$ = $1 / $3; }
+      |                               ^~
+calc.y:27.11-12: error: $$ of ‘iTerm’ has no declared type
+   27 | | iFact { $$ = $1; }
+      |           ^~
+calc.y:27.16-17: error: $1 of ‘iTerm’ has no declared type
+   27 | | iFact { $$ = $1; }
+      |                ^~
+calc.y:30.11-12: error: $$ of ‘iFact’ has no declared type
+   30 |         { $$ = $2; }
+      |           ^~
+calc.y:30.16-17: error: $2 of ‘iFact’ has no declared type
+   30 |         { $$ = $2; }
+      |                ^~
+calc.y:34.39-40: error: $1 of ‘sExp’ has no declared type
+   34 | sExp : sExp '+' sTerm { int l1=strlen($1), l2=strlen($3);
+      |                                       ^~
+calc.y:34.54-55: error: $3 of ‘sExp’ has no declared type
+   34 | sExp : sExp '+' sTerm { int l1=strlen($1), l2=strlen($3);
+      |                                                      ^~
+calc.y:35.25-26: error: $$ of ‘sExp’ has no declared type
+   35 |                         $$=(char*)malloc(l1+l2+4);
+      |                         ^~
+calc.y:36.32-33: error: $$ of ‘sExp’ has no declared type
+   36 |                         strcpy($$, "\"");
+      |                                ^~
+calc.y:37.32-33: error: $$ of ‘sExp’ has no declared type
+   37 |                         strcpy($$+1, $1);
+      |                                ^~
+calc.y:37.38-39: error: $1 of ‘sExp’ has no declared type
+   37 |                         strcpy($$+1, $1);
+      |                                      ^~
+calc.y:38.32-33: error: $$ of ‘sExp’ has no declared type
+   38 |                         strcpy($$+1+l1, " ");
+      |                                ^~
+calc.y:39.32-33: error: $$ of ‘sExp’ has no declared type
+   39 |                         strcpy($$+2+l1, $3);
+      |                                ^~
+calc.y:39.41-42: error: $3 of ‘sExp’ has no declared type
+   39 |                         strcpy($$+2+l1, $3);
+      |                                         ^~
+calc.y:40.32-33: error: $$ of ‘sExp’ has no declared type
+   40 |                         strcpy($$+2+l1+l2, "\"");}
+      |                                ^~
+calc.y:41.25-26: error: $1 of ‘sExp’ has no declared type
+   41 | | sTerm  { int l=strlen($1);
+      |                         ^~
+calc.y:42.1-2: error: $$ of ‘sExp’ has no declared type
+   42 | $$=(char*)malloc(l+3);
+      | ^~
+calc.y:43.32-33: error: $$ of ‘sExp’ has no declared type
+   43 |                         strcpy($$, "\"");
+      |                                ^~
+calc.y:44.32-33: error: $$ of ‘sExp’ has no declared type
+   44 |                         strcpy($$+1, $1);
+      |                                ^~
+calc.y:44.38-39: error: $1 of ‘sExp’ has no declared type
+   44 |                         strcpy($$+1, $1);
+      |                                      ^~
+calc.y:45.32-33: error: $$ of ‘sExp’ has no declared type
+   45 |                         strcpy($$+1+l, "\"");
+      |                                ^~
+calc.y:48.38-39: error: $2 of ‘sTerm’ has no declared type
+   48 | sTerm : '(' sExp ')'  { int l=strlen($2);
+      |                                      ^~
+calc.y:49.7-8: error: $$ of ‘sTerm’ has no declared type
+   49 |       $$=(char*)malloc(l+1)}
+      |       ^~
+calc.y:51.1-2: error: $$ of ‘sTerm’ has no declared type
+   51 | $$ =(char*)malloc(l+1);
+      | ^~
+calc.y:52.8-9: error: $$ of ‘sTerm’ has no declared type
+   52 | strcpy($$, $1);}
+      |        ^~
+make: *** [Makefile:7: y.tab.c] Error 1
+

@@ -1,0 +1,19 @@
+all: main
+
+main: calc.tab.c lex.yy.c
+	gcc calc.tab.c lex.yy.c -o main
+
+calc.tab.c calc.tab.h: calc.y
+	bison -dv calc.y
+
+lex.yy.c: calc.l
+	flex calc.l
+
+clean:
+	rm -f calc.tab.c calc.tab.h lex.yy.c main
+
+zip: clean
+	zip main.zip Makefile calc.y calc.l
+
+run: main
+	./main

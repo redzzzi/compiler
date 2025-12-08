@@ -1,0 +1,358 @@
+Grammar
+
+    0 $accept: Input $end
+
+    1 Input: ε
+    2      | Input Exp '\n'
+    3      | Input '\n'
+
+    4 Exp: iExp
+    5    | sExp
+
+    6 iExp: iExp '+' iTerm
+    7     | iExp '-' iTerm
+    8     | iTerm
+
+    9 iTerm: iTerm '*' iFact
+   10      | iTerm '/' iFact
+   11      | iFact
+
+   12 iFact: '(' iExp ')'
+   13      | NUM
+
+   14 sExp: sExp '+' sTerm
+   15     | sTerm
+
+   16 sTerm: '(' sExp ')'
+   17      | STR
+
+
+Terminals, with rules where they appear
+
+    $end (0) 0
+    '\n' (10) 2 3
+    '(' (40) 12 16
+    ')' (41) 12 16
+    '*' (42) 9
+    '+' (43) 6 14
+    '-' (45) 7
+    '/' (47) 10
+    error (256)
+    NUM <ival> (258) 13
+    STR <sval> (259) 17
+
+
+Nonterminals, with rules where they appear
+
+    $accept (12)
+        on left: 0
+    Input (13)
+        on left: 1 2 3
+        on right: 0 2 3
+    Exp (14)
+        on left: 4 5
+        on right: 2
+    iExp <ival> (15)
+        on left: 6 7 8
+        on right: 4 6 7 12
+    iTerm <ival> (16)
+        on left: 9 10 11
+        on right: 6 7 8 9 10
+    iFact <ival> (17)
+        on left: 12 13
+        on right: 9 10 11
+    sExp <sval> (18)
+        on left: 14 15
+        on right: 5 14 16
+    sTerm <sval> (19)
+        on left: 16 17
+        on right: 14 15
+
+
+State 0
+
+    0 $accept: • Input $end
+
+    $default  reduce using rule 1 (Input)
+
+    Input  go to state 1
+
+
+State 1
+
+    0 $accept: Input • $end
+    2 Input: Input • Exp '\n'
+    3      | Input • '\n'
+
+    $end  shift, and go to state 2
+    NUM   shift, and go to state 3
+    STR   shift, and go to state 4
+    '\n'  shift, and go to state 5
+    '('   shift, and go to state 6
+
+    Exp    go to state 7
+    iExp   go to state 8
+    iTerm  go to state 9
+    iFact  go to state 10
+    sExp   go to state 11
+    sTerm  go to state 12
+
+
+State 2
+
+    0 $accept: Input $end •
+
+    $default  accept
+
+
+State 3
+
+   13 iFact: NUM •
+
+    $default  reduce using rule 13 (iFact)
+
+
+State 4
+
+   17 sTerm: STR •
+
+    $default  reduce using rule 17 (sTerm)
+
+
+State 5
+
+    3 Input: Input '\n' •
+
+    $default  reduce using rule 3 (Input)
+
+
+State 6
+
+   12 iFact: '(' • iExp ')'
+   16 sTerm: '(' • sExp ')'
+
+    NUM  shift, and go to state 3
+    STR  shift, and go to state 4
+    '('  shift, and go to state 6
+
+    iExp   go to state 13
+    iTerm  go to state 9
+    iFact  go to state 10
+    sExp   go to state 14
+    sTerm  go to state 12
+
+
+State 7
+
+    2 Input: Input Exp • '\n'
+
+    '\n'  shift, and go to state 15
+
+
+State 8
+
+    4 Exp: iExp •
+    6 iExp: iExp • '+' iTerm
+    7     | iExp • '-' iTerm
+
+    '+'  shift, and go to state 16
+    '-'  shift, and go to state 17
+
+    $default  reduce using rule 4 (Exp)
+
+
+State 9
+
+    8 iExp: iTerm •
+    9 iTerm: iTerm • '*' iFact
+   10      | iTerm • '/' iFact
+
+    '*'  shift, and go to state 18
+    '/'  shift, and go to state 19
+
+    $default  reduce using rule 8 (iExp)
+
+
+State 10
+
+   11 iTerm: iFact •
+
+    $default  reduce using rule 11 (iTerm)
+
+
+State 11
+
+    5 Exp: sExp •
+   14 sExp: sExp • '+' sTerm
+
+    '+'  shift, and go to state 20
+
+    $default  reduce using rule 5 (Exp)
+
+
+State 12
+
+   15 sExp: sTerm •
+
+    $default  reduce using rule 15 (sExp)
+
+
+State 13
+
+    6 iExp: iExp • '+' iTerm
+    7     | iExp • '-' iTerm
+   12 iFact: '(' iExp • ')'
+
+    '+'  shift, and go to state 16
+    '-'  shift, and go to state 17
+    ')'  shift, and go to state 21
+
+
+State 14
+
+   14 sExp: sExp • '+' sTerm
+   16 sTerm: '(' sExp • ')'
+
+    '+'  shift, and go to state 20
+    ')'  shift, and go to state 22
+
+
+State 15
+
+    2 Input: Input Exp '\n' •
+
+    $default  reduce using rule 2 (Input)
+
+
+State 16
+
+    6 iExp: iExp '+' • iTerm
+
+    NUM  shift, and go to state 3
+    '('  shift, and go to state 23
+
+    iTerm  go to state 24
+    iFact  go to state 10
+
+
+State 17
+
+    7 iExp: iExp '-' • iTerm
+
+    NUM  shift, and go to state 3
+    '('  shift, and go to state 23
+
+    iTerm  go to state 25
+    iFact  go to state 10
+
+
+State 18
+
+    9 iTerm: iTerm '*' • iFact
+
+    NUM  shift, and go to state 3
+    '('  shift, and go to state 23
+
+    iFact  go to state 26
+
+
+State 19
+
+   10 iTerm: iTerm '/' • iFact
+
+    NUM  shift, and go to state 3
+    '('  shift, and go to state 23
+
+    iFact  go to state 27
+
+
+State 20
+
+   14 sExp: sExp '+' • sTerm
+
+    STR  shift, and go to state 4
+    '('  shift, and go to state 28
+
+    sTerm  go to state 29
+
+
+State 21
+
+   12 iFact: '(' iExp ')' •
+
+    $default  reduce using rule 12 (iFact)
+
+
+State 22
+
+   16 sTerm: '(' sExp ')' •
+
+    $default  reduce using rule 16 (sTerm)
+
+
+State 23
+
+   12 iFact: '(' • iExp ')'
+
+    NUM  shift, and go to state 3
+    '('  shift, and go to state 23
+
+    iExp   go to state 13
+    iTerm  go to state 9
+    iFact  go to state 10
+
+
+State 24
+
+    6 iExp: iExp '+' iTerm •
+    9 iTerm: iTerm • '*' iFact
+   10      | iTerm • '/' iFact
+
+    '*'  shift, and go to state 18
+    '/'  shift, and go to state 19
+
+    $default  reduce using rule 6 (iExp)
+
+
+State 25
+
+    7 iExp: iExp '-' iTerm •
+    9 iTerm: iTerm • '*' iFact
+   10      | iTerm • '/' iFact
+
+    '*'  shift, and go to state 18
+    '/'  shift, and go to state 19
+
+    $default  reduce using rule 7 (iExp)
+
+
+State 26
+
+    9 iTerm: iTerm '*' iFact •
+
+    $default  reduce using rule 9 (iTerm)
+
+
+State 27
+
+   10 iTerm: iTerm '/' iFact •
+
+    $default  reduce using rule 10 (iTerm)
+
+
+State 28
+
+   16 sTerm: '(' • sExp ')'
+
+    STR  shift, and go to state 4
+    '('  shift, and go to state 28
+
+    sExp   go to state 14
+    sTerm  go to state 12
+
+
+State 29
+
+   14 sExp: sExp '+' sTerm •
+
+    $default  reduce using rule 14 (sExp)
