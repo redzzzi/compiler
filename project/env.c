@@ -21,6 +21,7 @@ Data *envget(Data *env, Data *name) {
   }
   Data *up = fst(env);
   if (is_nil(up)) return NULL;
+
   return envget(up, name);
 }
 

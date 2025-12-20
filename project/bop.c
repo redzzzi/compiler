@@ -25,82 +25,146 @@ Data *bop_cons(Data *as) {
 }
 
 Data *bop_add(Data *as) {
-  if (is_nil(as)) return NULL;
+  if (is_nil(as)) return mknat(0);
 
-  Data *first = fst(as);
-  if (first->tag == TNAT) return NULL;
+  Nat num_acc = 0;
+  Nat den_acc = 1;
+  Data *cur = as;
 
-  Data *rest = snd(as);
-  if (is_nil(rest)) return mknat(+(first->nv));
-
-  Nat acc = first->nv;
-  Data *cur = rest;
   while (cur != NULL && !is_nil(cur)) {
-    if (!is_duo(cur)) return NULL;
     Data *v = fst(cur);
-    if (v == NULL || v->tag != TNAT) return NULL;
-    acc += v->nv;
+    if (v == NULL) return NULL;
+
+    if (v->tag == TNAT) {
+      num_acc = num_acc + (v->nv * den_acc);
+    } else if (v->tag == TRAT) {
+      Nat v_num = fst(v)->nv;
+      Nat v_den = snd(v)->nv;
+      num_acc = (num_acc * v_den) + (v_num * den_acc);
+      den_acc = den_acc * v_den;
+    } else {
+      return NULL;
+    }
     cur = snd(cur);
   }
-  return mknat(acc);
+  return mkrat(num_acc, den_acc);
 }
 
 Data *bop_sub(Data *as) {
-  if (is_nil(as)) return NULL;
+if (is_nil(as)) return NULL;
 
   Data *first = fst(as);
-  if (first->tag == TNAT) return NULL;
+  if (first == NULL || (first->tag != TNAT && first->tag != TRAT)) return NULL;
 
   Data *rest = snd(as);
-  if (is_nil(rest)) return mknat(-(first->nv));
+  
+  if (is_nil(rest)) {
+    if (first->tag == TNAT) return mknat(-(first->nv));
+    return mkrat(-(fst(first)->nv), snd(first)->nv);
+  }
 
-  Nat acc = first->nv;
+  Nat num_acc = (first->tag == TNAT) ? first->nv : fst(first)->nv;
+  Nat den_acc = (first->tag == TNAT) ? 1 : snd(first)->nv;
+
   Data *cur = rest;
-  while (!is_nil(cur)) {
+  while (cur != NULL && !is_nil(cur)) {
     Data *v = fst(cur);
-    if (v->tag != TNAT) return NULL;
-    acc -= v->nv;
+    if (v == NULL) return NULL;
+
+    if (v->tag == TNAT) {
+      num_acc = (num_acc) - (v->nv * den_acc);
+    } else if (v->tag == TRAT) {
+      Nat v_num = fst(v)->nv;
+      Nat v_den = snd(v)->nv;
+      num_acc = (num_acc * v_den) - (v_num * den_acc);
+      den_acc = den_acc * v_den;
+    } else {
+      return NULL;
+    }
     cur = snd(cur);
   }
-  return mknat(acc);
+  return mkrat(num_acc, den_acc); 
 }
 
 Data *bop_mul(Data *as) {
-  if (is_nil(as)) return NULL;
+  if (is_nil(as)) return mknat(1);
 
-  Data *first = fst(as);
-  if (first->tag == TNAT) return NULL;
-
-  Nat acc = 1;
+  Nat num_acc = 1;
+  Nat den_acc = 1;
   Data *cur = as;
   while (cur != NULL && !is_nil(cur)) {
-    if (!is_duo(cur)) return NULL;
     Data *v = fst(cur);
-    if (v == NULL || v->tag != TNAT) return NULL;
-    acc *= v->nv;
+    if (v == NULL) return NULL;
+
+    if (v->tag == TNAT) {
+      num_acc *= v->nv;
+    } else if (v->tag == TRAT) {
+        num_acc *= fst(v)->nv;
+        den_acc *= snd(v)->nv;
+    } else {
+      return NULL;
+    }
     cur = snd(cur);
   }
-  return mknat(acc);
+  return mkrat(num_acc, den_acc);
 }
 
 Data *bop_div(Data *as) {
   if (is_nil(as)) return NULL;
 
   Data *first = fst(as);
-  if (first->tag == TNAT) return NULL;
+  if (first == NULL || (first->tag != TNAT && first->tag != TRAT)) return NULL;
 
-  Nat acc = first->nv;
+  Nat num_acc;
+  Nat den_acc;
+
+  if (first->tag == TNAT) {
+    if (first->nv == 0) return NULL;
+    num_acc = first->nv;
+    den_acc = 1;
+  } else {
+    num_acc = fst(first)->nv;
+    den_acc = snd(first)->nv;
+    if (den_acc == 0) return NULL;
+  }
+
   Data *rest = snd(as);
-  if (is_nil(rest)) return mknat(1 / acc);
+
+  if (rest == NULL || is_nil(rest)) {
+    if (first->tag == TNAT) {
+      if (first->nv == 0) return NULL;
+      return mkrat(1, first->nv);
+    } else {
+      Nat a_num = fst(first)->nv;
+      Nat a_den = snd(first)->nv;
+      if (a_num == 0) return NULL;
+      return mkrat(a_den, a_num);
+    }
+  }
 
   Data *cur = rest;
   while (cur != NULL && !is_nil(cur)) {
     Data *v = fst(cur);
-    if (v == NULL || v->tag != TNAT || v->nv == 0) return NULL;
-    acc /= v->nv;
+    if (v == NULL || (v->tag != TNAT && v->tag != TRAT)) return NULL;
+
+    Nat v_num, v_den;
+    if (v->tag == TNAT) {
+      v_num = v->nv;
+      v_den = 1;
+    } else {
+      v_num = fst(v)->nv;
+      v_den = snd(v)->nv;
+    }
+
+    if (v_num == 0) return NULL;
+
+    num_acc = num_acc * v_den;
+    den_acc = den_acc * v_num;
+
     cur = snd(cur);
   }
-  return mknat(acc);
+
+  return mkrat(num_acc, den_acc);
 }
 
 Data *bop_ge(Data *as) {

@@ -58,6 +58,27 @@ Data *d = (Data *)malloc(sizeof(Data));
   return d;
 }
 
+Nat gcd(Nat a, Nat b) {
+  while (b != 0) {
+    Nat tmp = a % b;
+    a = b;
+    b = tmp;
+  }
+  return a;
+}
+
+// 분수 생성
+Data *mkrat(Nat num, Nat den) {
+  if (den == 0) return NULL;
+  Nat common = gcd(num, den);
+  num /= common;
+  den /= common;
+  if (den == 1) return mknat(num);
+  Data *d = mkduo(mknat(num), mknat(den));
+  d->tag = TRAT;
+  return d;
+}
+
 Data *mknil() { return &nil; }
 
 Data *fst(Data *d) { return d->pv->d[0]; }
@@ -86,6 +107,9 @@ int pr_ast(Data *root) {
     case TSTR: printf("%s", root->sv); return 0;
     case TSYM: printf("%s", root->sv); return 0;
     case TNIL: printf("()"); return 0;
+    case TRAT:
+      printf("%d/%d", fst(root)->nv, snd(root)->nv);
+      return 0;
     case TDUO: {
       printf("(");
       pr_ast(root->pv->d[0]);
@@ -118,6 +142,9 @@ int pr_atom(Data *d) {
       break;
     case TBOOL:
       printf("%s", d->nv ? "#t" : "#f");
+      break;
+    case TRAT:
+      printf("%d/%d", fst(d)->nv, snd(d)->nv);
       break;
     case TNIL:
       printf("()");

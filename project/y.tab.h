@@ -58,7 +58,8 @@ extern int yydebug;
     BOOL = 259,                    /* BOOL  */
     VAR = 260,                     /* VAR  */
     SYM = 261,                     /* SYM  */
-    STR = 262                      /* STR  */
+    STR = 262,                     /* STR  */
+    RAT = 263                      /* RAT  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -72,6 +73,7 @@ extern int yydebug;
 #define VAR 260
 #define SYM 261
 #define STR 262
+#define RAT 263
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
@@ -82,8 +84,9 @@ union YYSTYPE
   char *sval;
   int ival;
   Data *pval;
+  Rat rval;
 
-#line 87 "y.tab.h"
+#line 90 "y.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

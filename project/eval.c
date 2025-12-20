@@ -14,11 +14,12 @@ Data *eval(Data *exp, Data *env) {
       case TNIL: return exp;
       case TNAT: return exp;
       case TCHR: return exp;
-      case TSTR: return exp;
+      case TRAT: return exp;
       case TSYM: {
         Data *val = envget(env, exp);
         return val;
       }
+      case TSTR: return exp;
       case TBOOL: return exp;
     }
   }

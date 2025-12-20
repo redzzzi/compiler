@@ -16,9 +16,11 @@ extern Data *Env;
   char *sval;
   int ival;
   Data *pval;
+  Rat rval;
 }
 %token  <ival> NUM BOOL
 %token  <sval> VAR SYM STR
+%token  <rval> RAT
 %type   <pval> Line Expr Atom List Exprs
 %%
 Prog  : Lines
@@ -32,6 +34,7 @@ Expr  : Atom { $$ = $1; }
       | List { $$ = $1; }
       ;
 Atom  : NUM  { $$ = mknat($1); }
+      | RAT  { $$ = mkrat((Nat)$1.num, (Nat)$1.den); }
       | VAR  { $$ = mksym($1); }
       | SYM  { $$ = mksym($1); }
       | STR  { $$ = mkstr($1); }

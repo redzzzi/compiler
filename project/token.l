@@ -1,6 +1,7 @@
 %{
 #include <stdio.h>
 #include <string.h>
+#include "data.h"
 #include "env.h"
 #include "y.tab.h"
 %}
@@ -14,7 +15,14 @@ TRUE                             "#t"
 FALSE                            "#f"
 
 %%
-{DIGIT}*                         { yylval.ival = atoi(yytext); return NUM; }
+{DIGIT}+\/{DIGIT}+               {
+  int num = 0, den = 1;
+  if (sscanf(yytext, "%d/%d", &num, &den) != 2 || den == 0) return 0;
+  yylval.rval.num = num;
+  yylval.rval.den = den;
+  return RAT;
+}
+{DIGIT}+                         { yylval.ival = atoi(yytext); return NUM; }
 {ID}                             { yylval.sval = strdup(yytext); return VAR; }
 {SYMBOL}+                        { yylval.sval = strdup(yytext); return SYM; }
 {STRING}                         {
