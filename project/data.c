@@ -75,7 +75,7 @@ Data *mkrat(Int num, Int den) {
   if (den == 0) return NULL;
   if (num == 0) return mkint(0);
   if (den < 0) { den = -den; num = -num; }
-  Int common = gcd(num, den);
+  Int common = gcd(iabs(num), iabs(den));
   num /= common;
   den /= common;
   if (den == 1) return mkint(num);

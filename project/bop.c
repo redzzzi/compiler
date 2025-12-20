@@ -59,9 +59,21 @@ if (is_nil(as)) return NULL;
   Data *rest = snd(as);
   
   if (is_nil(rest)) {
-    Int n = (first->tag == TINT) ? first->nv : fst(first)->nv;
-    Int d = (first->tag == TINT) ? 1 : snd(first)->nv;
-    return mkrat(-n, d); 
+    Int n, d;
+
+    if (first->tag == TINT) {
+      n = first->nv;
+      d = 1;
+    } else {
+      Data *num = fst(first);
+      Data *den = snd(first);
+      if (num == NULL || den == NULL) return NULL;
+      if (num->tag != TINT || den->tag != TINT) return NULL;
+      if (den->nv == 0) return NULL; 
+      n = num->nv;
+      d = den->nv;
+    }
+    return mkrat(-n, d);
   }
 
   Int num_acc = (first->tag == TINT) ? first->nv : fst(first)->nv;
@@ -75,10 +87,14 @@ if (is_nil(as)) return NULL;
     if (v->tag == TINT) {
       num_acc = (num_acc) - (v->nv * den_acc);
     } else if (v->tag == TRAT) {
-      Int v_num = fst(v)->nv;
-      Int v_den = snd(v)->nv;
-      num_acc = (num_acc * v_den) - (v_num * den_acc);
-      den_acc = den_acc * v_den;
+        Data *vn = fst(v);
+        Data *vd = snd(v);
+        if (vn == NULL || vd == NULL) return NULL;
+        if (vn->tag != TINT || vd->tag != TINT) return NULL;
+        if (vd->nv == 0) return NULL;
+
+        num_acc = (num_acc * vd->nv) - (vn->nv * den_acc);
+        den_acc = den_acc * vd->nv;
     } else {
       return NULL;
     }

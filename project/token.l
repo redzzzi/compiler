@@ -10,20 +10,21 @@ digit                             [0-9]
 letter                            [a-zA-Z]
 id                                {letter}({letter}|{digit}|[-_?])*
 symbol                            [-=+*/<>]
+sign                              [-+]
 string                            \"[^"\n]*\"
 true                              "#t"
 false                             "#f"
 keywords                          ("quote"|"="|"if"|"cond"|"lambda"|"and"|"or"|"not"|"print"|"type-of"|"int?"|"rat?"|"bool?"|"str?"|"symbol?"|"pair?"|"nil?"|"lambda?"|"assert")
 
 %%
-{digit}+\/{digit}+               {
+{sign}?{digit}+\/{digit}+               {
   int num = 0, den = 1;
   if (sscanf(yytext, "%d/%d", &num, &den) != 2 || den == 0) return 0;
   yylval.rval.num = num;
   yylval.rval.den = den;
   return RAT;
 }
-{digit}+                         { yylval.ival = atoi(yytext); return NUM; }
+{sign}?{digit}+                         { yylval.ival = atoi(yytext); return NUM; }
 {keywords}                       { yylval.sval = strdup(yytext); return KEY; }
 {id}                             { yylval.sval = strdup(yytext); return VAR; }
 {symbol}+                        { yylval.sval = strdup(yytext); return SYM; }
