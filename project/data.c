@@ -91,6 +91,18 @@ Data *mklambda(Data *params, Data *body, Data *env) {
   return out;
 }
 
+Data *mkundef() {
+  Data *d = (Data *)malloc(sizeof(Data));
+  if (d == NULL) return NULL;
+  
+  d->tag = TUNDEF;
+  d->nv = 0;      
+  d->sv = NULL;   
+  d->fv = NULL;   
+  
+  return d;
+}
+
 Data *mknil() { return &nil; }
 
 Data *fst(Data *d) { return d->pv->d[0]; }

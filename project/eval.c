@@ -187,7 +187,7 @@ Data *eval_kw(Data *keyword, Data *args, Data *env) {
     if (v == NULL) return NULL;
     pr_data(v);
     puts("");
-    return env;
+    return mkundef();
   }
 
   if (strcmp(kw, "lambda") == 0) {

@@ -40,9 +40,8 @@ keywords                          ("quote"|"="|"if"|"cond"|"lambda"|"and"|"or"|"
 
 "("                              { return '('; }
 ")"                              { return ')'; }
-[ \t]+                           {}
-";"[^\n]*                        {}
-\n                               {}
+";".*                            {}
+[ \t\r\n]+                       {}
 .                                { return yytext[0]; }
 %%
 

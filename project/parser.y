@@ -55,7 +55,7 @@ ExprList
 int eval_print(Data *exp, Data *env) {
   Data *res = eval(exp, env);
   if (res == NULL) puts(">> UNDEFINED");
-  else {
+  else if (res->tag != TUNDEF) {
     pr_data(res);
     puts("");
   }

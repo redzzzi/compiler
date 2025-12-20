@@ -23,8 +23,6 @@ int main() {
   Env = envset(Env, mksym("<="), mkbop(bop_le));
   Env = envset(Env, mksym("<"), mkbop(bop_l));
 
-  
-
   yyparse();
   return 0;
 }

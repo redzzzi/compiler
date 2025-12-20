@@ -1,7 +1,7 @@
 #ifndef __DATA_H__
 #define __DATA_H__
 
-typedef enum { TINT, TCHR, TSTR, TSYM, TNIL, TDUO, TBOP, TBOOL, TRAT, TLAMB } Tag;
+typedef enum { TINT, TCHR, TSTR, TSYM, TNIL, TDUO, TBOP, TBOOL, TRAT, TLAMB, TUNDEF } Tag;
 
 typedef int Int;
 typedef char Chr;
@@ -39,6 +39,7 @@ Data *mkbop(Bop fn);
 Data *mkbool(Int n);
 Data *mkrat(Int num, Int den);
 Data *mklambda(Data *params, Data *body, Data *env);
+Data *mkundef();
 
 Data *fst(Data *duo);
 Data *snd(Data *duo);
