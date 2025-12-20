@@ -3,13 +3,13 @@
 #include <string.h>
 #include "data.h"
 
-const char *keywords[10] = { "quote", "=", "if", "cond", "lambda", "and", "or", "not", "print", NULL };
+const char *keywords[20] = { "quote", "=", "if", "cond", "lambda", "and", "or", "not", "print", "type-of", "int?", "rat?", "bool?", "str?", "symbol?", "pair?", "nil?", "lambda?", "assert", NULL };
 static Data nil = { .tag = TNIL };
-static inline Nat iabs(Nat x) { return x < 0 ? -x : x; }
+static inline Int iabs(Int x) { return x < 0 ? -x : x; }
 
-Data *mknat(Nat n) {
+Data *mkint(Int n) {
   Data *d = malloc(sizeof(Data));
-  d->tag = TNAT;
+  d->tag = TINT;
   d->nv = n;
   return d;
 }
@@ -52,18 +52,18 @@ Data *mkbop(Bop fn) {
   return d;
 }
 
-Data *mkbool(Nat n) {
+Data *mkbool(Int n) {
 Data *d = (Data *)malloc(sizeof(Data));
   d->tag = TBOOL;
   d->nv = n;
   return d;
 }
 
-Nat gcd(Nat a, Nat b) {
+Int gcd(Int a, Int b) {
   a = iabs(a);
   b = iabs(b);
   while (b != 0) {
-    Nat tmp = a % b;
+    Int tmp = a % b;
     a = b;
     b = tmp;
   }
@@ -71,15 +71,15 @@ Nat gcd(Nat a, Nat b) {
 }
 
 // 분수 생성
-Data *mkrat(Nat num, Nat den) {
+Data *mkrat(Int num, Int den) {
   if (den == 0) return NULL;
-  if (num == 0) return mknat(0);
+  if (num == 0) return mkint(0);
   if (den < 0) { den = -den; num = -num; }
-  Nat common = gcd(num, den);
+  Int common = gcd(num, den);
   num /= common;
   den /= common;
-  if (den == 1) return mknat(num);
-  Data *d = mkduo(mknat(num), mknat(den));
+  if (den == 1) return mkint(num);
+  Data *d = mkduo(mkint(num), mkint(den));
   d->tag = TRAT;
   return d;
 }
@@ -100,9 +100,7 @@ Data **psnd(Data *d) { return &d->pv->d[1]; }
 
 int is_atom(Data *d) { return d != NULL && d->tag != TDUO; }
 int is_list(Data *d) { return d != NULL && (d->tag == TDUO || d->tag == TNIL); }
-int is_nil(Data *d) { return d != NULL && d->tag == TNIL; } 
 int is_duo(Data *d) { return d != NULL && d->tag == TDUO; }
-int is_symbol(Data *d) { return d != NULL && d->tag == TSYM; }
 int is_keyword(Data *d) {
   if (!is_symbol(d) || d->sv == NULL) return 0;
   for (int i = 0; keywords[i] != NULL; i++) {
@@ -111,10 +109,58 @@ int is_keyword(Data *d) {
   return 0;
 }
 
+int is_type(Data *d, Tag t) {
+  return (d != NULL && d->tag == t);
+}
+
+int is_int(Data *d)    { return is_type(d, TINT); }
+int is_rat(Data *d)    { return is_type(d, TRAT); }
+int is_bool(Data *d)   { return is_type(d, TBOOL); }
+int is_str(Data *d)    { return is_type(d, TSTR); }
+int is_symbol(Data *d) { return is_type(d, TSYM); }
+int is_nil(Data *d)    { return is_type(d, TNIL); }
+int is_pair(Data *d)   { return is_type(d, TDUO); }
+int is_bop(Data *d)    { return is_type(d, TBOP); }
+int is_lambda(Data *d) { return is_type(d, TLAMB); }
+
+
+const char *type_name(Data *d) {
+  if (d == NULL) return "undefined";
+
+  switch (d->tag) {
+    case TINT:  return "int";
+    case TRAT:  return "rat";
+    case TBOOL: return "bool";
+    case TSTR:  return "str";
+    case TSYM:  return "sym";
+    case TNIL:  return "nil";
+    case TDUO:  return "pair";
+    case TBOP:  return "bop";
+    case TLAMB: return "lambda";
+    case TCHR:  return "chr";
+    default:    return "unknown";
+  }
+}
+
+Tag tag_of_name(const char *s) {
+  if (s == NULL) return -1;
+  if (strcmp(s, "int") == 0) return TINT;
+  if (strcmp(s, "rat") == 0) return TRAT;
+  if (strcmp(s, "bool") == 0) return TBOOL;
+  if (strcmp(s, "str") == 0) return TSTR;
+  if (strcmp(s, "sym") == 0) return TSYM;
+  if (strcmp(s, "nil") == 0) return TNIL;
+  if (strcmp(s, "pair") == 0) return TDUO;
+  if (strcmp(s, "bop") == 0) return TBOP;
+  if (strcmp(s, "lambda") == 0) return TLAMB;
+  if (strcmp(s, "chr") == 0) return TCHR;
+  return -1;
+}
+
 int pr_ast(Data *root) {
   if (root == NULL) return 0;
   switch (root->tag) {
-    case TNAT: printf("%d", root->nv); return 0;
+    case TINT: printf("%d", root->nv); return 0;
     case TCHR: printf("%c", root->cv); return 0;
     case TSTR: printf("%s", root->sv); return 0;
     case TSYM: printf("%s", root->sv); return 0;
@@ -143,7 +189,7 @@ int pr_atom(Data *d) {
   if (d == NULL) return 0;
 
   switch (d->tag) {
-    case TNAT:
+    case TINT:
       printf("%u", d->nv);
       break;
     case TCHR:

@@ -25,21 +25,21 @@ Data *bop_cons(Data *as) {
 }
 
 Data *bop_add(Data *as) {
-  if (is_nil(as)) return mknat(0);
+  if (is_nil(as)) return mkint(0);
 
-  Nat num_acc = 0;
-  Nat den_acc = 1;
+  Int num_acc = 0;
+  Int den_acc = 1;
   Data *cur = as;
 
   while (cur != NULL && !is_nil(cur)) {
     Data *v = fst(cur);
     if (v == NULL) return NULL;
 
-    if (v->tag == TNAT) {
+    if (v->tag == TINT) {
       num_acc = num_acc + (v->nv * den_acc);
     } else if (v->tag == TRAT) {
-      Nat v_num = fst(v)->nv;
-      Nat v_den = snd(v)->nv;
+      Int v_num = fst(v)->nv;
+      Int v_den = snd(v)->nv;
       num_acc = (num_acc * v_den) + (v_num * den_acc);
       den_acc = den_acc * v_den;
     } else {
@@ -54,28 +54,28 @@ Data *bop_sub(Data *as) {
 if (is_nil(as)) return NULL;
 
   Data *first = fst(as);
-  if (first == NULL || (first->tag != TNAT && first->tag != TRAT)) return NULL;
+  if (first == NULL || (first->tag != TINT && first->tag != TRAT)) return NULL;
 
   Data *rest = snd(as);
   
   if (is_nil(rest)) {
-    if (first->tag == TNAT) return mknat(-(first->nv));
+    if (first->tag == TINT) return mkint(-(first->nv));
     return mkrat(-(fst(first)->nv), snd(first)->nv);
   }
 
-  Nat num_acc = (first->tag == TNAT) ? first->nv : fst(first)->nv;
-  Nat den_acc = (first->tag == TNAT) ? 1 : snd(first)->nv;
+  Int num_acc = (first->tag == TINT) ? first->nv : fst(first)->nv;
+  Int den_acc = (first->tag == TINT) ? 1 : snd(first)->nv;
 
   Data *cur = rest;
   while (cur != NULL && !is_nil(cur)) {
     Data *v = fst(cur);
     if (v == NULL) return NULL;
 
-    if (v->tag == TNAT) {
+    if (v->tag == TINT) {
       num_acc = (num_acc) - (v->nv * den_acc);
     } else if (v->tag == TRAT) {
-      Nat v_num = fst(v)->nv;
-      Nat v_den = snd(v)->nv;
+      Int v_num = fst(v)->nv;
+      Int v_den = snd(v)->nv;
       num_acc = (num_acc * v_den) - (v_num * den_acc);
       den_acc = den_acc * v_den;
     } else {
@@ -87,16 +87,16 @@ if (is_nil(as)) return NULL;
 }
 
 Data *bop_mul(Data *as) {
-  if (is_nil(as)) return mknat(1);
+  if (is_nil(as)) return mkint(1);
 
-  Nat num_acc = 1;
-  Nat den_acc = 1;
+  Int num_acc = 1;
+  Int den_acc = 1;
   Data *cur = as;
   while (cur != NULL && !is_nil(cur)) {
     Data *v = fst(cur);
     if (v == NULL) return NULL;
 
-    if (v->tag == TNAT) {
+    if (v->tag == TINT) {
       num_acc *= v->nv;
     } else if (v->tag == TRAT) {
         num_acc *= fst(v)->nv;
@@ -113,12 +113,12 @@ Data *bop_div(Data *as) {
   if (is_nil(as)) return NULL;
 
   Data *first = fst(as);
-  if (first == NULL || (first->tag != TNAT && first->tag != TRAT)) return NULL;
+  if (first == NULL || (first->tag != TINT && first->tag != TRAT)) return NULL;
 
-  Nat num_acc;
-  Nat den_acc;
+  Int num_acc;
+  Int den_acc;
 
-  if (first->tag == TNAT) {
+  if (first->tag == TINT) {
     if (first->nv == 0) return NULL;
     num_acc = first->nv;
     den_acc = 1;
@@ -131,12 +131,12 @@ Data *bop_div(Data *as) {
   Data *rest = snd(as);
 
   if (rest == NULL || is_nil(rest)) {
-    if (first->tag == TNAT) {
+    if (first->tag == TINT) {
       if (first->nv == 0) return NULL;
       return mkrat(1, first->nv);
     } else {
-      Nat a_num = fst(first)->nv;
-      Nat a_den = snd(first)->nv;
+      Int a_num = fst(first)->nv;
+      Int a_den = snd(first)->nv;
       if (a_num == 0) return NULL;
       return mkrat(a_den, a_num);
     }
@@ -145,10 +145,10 @@ Data *bop_div(Data *as) {
   Data *cur = rest;
   while (cur != NULL && !is_nil(cur)) {
     Data *v = fst(cur);
-    if (v == NULL || (v->tag != TNAT && v->tag != TRAT)) return NULL;
+    if (v == NULL || (v->tag != TINT && v->tag != TRAT)) return NULL;
 
-    Nat v_num, v_den;
-    if (v->tag == TNAT) {
+    Int v_num, v_den;
+    if (v->tag == TINT) {
       v_num = v->nv;
       v_den = 1;
     } else {
@@ -180,20 +180,20 @@ Data *bop_ge(Data *as) {
   long long an, ad, bn, bd;
 
   if (first == NULL) return NULL;
-  if (first->tag == TNAT) {
+  if (first->tag == TINT) {
     an = (long long)first->nv; ad = 1;
   } else if (first->tag == TRAT) {
     Data *n = fst(first), *d = snd(first);
-    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    if (n == NULL || d == NULL || n->tag != TINT || d->tag != TINT || d->nv == 0) return NULL;
     an = (long long)n->nv; ad = (long long)d->nv;
   } else return NULL;
 
   if (second == NULL) return NULL;
-  if (second->tag == TNAT) {
+  if (second->tag == TINT) {
     bn = (long long)second->nv; bd = 1;
   } else if (second->tag == TRAT) {
     Data *n = fst(second), *d = snd(second);
-    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    if (n == NULL || d == NULL || n->tag != TINT || d->tag != TINT || d->nv == 0) return NULL;
     bn = (long long)n->nv; bd = (long long)d->nv;
   } else return NULL;
 
@@ -213,20 +213,20 @@ Data *bop_g(Data *as) {
   long long an, ad, bn, bd;
 
   if (first == NULL) return NULL;
-  if (first->tag == TNAT) {
+  if (first->tag == TINT) {
     an = (long long)first->nv; ad = 1;
   } else if (first->tag == TRAT) {
     Data *n = fst(first), *d = snd(first);
-    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    if (n == NULL || d == NULL || n->tag != TINT || d->tag != TINT || d->nv == 0) return NULL;
     an = (long long)n->nv; ad = (long long)d->nv;
   } else return NULL;
 
   if (second == NULL) return NULL;
-  if (second->tag == TNAT) {
+  if (second->tag == TINT) {
     bn = (long long)second->nv; bd = 1;
   } else if (second->tag == TRAT) {
     Data *n = fst(second), *d = snd(second);
-    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    if (n == NULL || d == NULL || n->tag != TINT || d->tag != TINT || d->nv == 0) return NULL;
     bn = (long long)n->nv; bd = (long long)d->nv;
   } else return NULL;
 
@@ -246,20 +246,20 @@ Data *bop_le(Data *as) {
   long long an, ad, bn, bd;
 
   if (first == NULL) return NULL;
-  if (first->tag == TNAT) {
+  if (first->tag == TINT) {
     an = (long long)first->nv; ad = 1;
   } else if (first->tag == TRAT) {
     Data *n = fst(first), *d = snd(first);
-    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    if (n == NULL || d == NULL || n->tag != TINT || d->tag != TINT || d->nv == 0) return NULL;
     an = (long long)n->nv; ad = (long long)d->nv;
   } else return NULL;
 
   if (second == NULL) return NULL;
-  if (second->tag == TNAT) {
+  if (second->tag == TINT) {
     bn = (long long)second->nv; bd = 1;
   } else if (second->tag == TRAT) {
     Data *n = fst(second), *d = snd(second);
-    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    if (n == NULL || d == NULL || n->tag != TINT || d->tag != TINT || d->nv == 0) return NULL;
     bn = (long long)n->nv; bd = (long long)d->nv;
   } else return NULL;
 
@@ -279,20 +279,20 @@ Data *bop_l(Data *as) {
   long long an, ad, bn, bd;
 
   if (first == NULL) return NULL;
-  if (first->tag == TNAT) {
+  if (first->tag == TINT) {
     an = (long long)first->nv; ad = 1;
   } else if (first->tag == TRAT) {
     Data *n = fst(first), *d = snd(first);
-    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    if (n == NULL || d == NULL || n->tag != TINT || d->tag != TINT || d->nv == 0) return NULL;
     an = (long long)n->nv; ad = (long long)d->nv;
   } else return NULL;
 
   if (second == NULL) return NULL;
-  if (second->tag == TNAT) {
+  if (second->tag == TINT) {
     bn = (long long)second->nv; bd = 1;
   } else if (second->tag == TRAT) {
     Data *n = fst(second), *d = snd(second);
-    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    if (n == NULL || d == NULL || n->tag != TINT || d->tag != TINT || d->nv == 0) return NULL;
     bn = (long long)n->nv; bd = (long long)d->nv;
   } else return NULL;
 

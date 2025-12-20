@@ -48,7 +48,7 @@ Data *eval(Data *exp, Data *env) {
   if (is_atom(exp)) {
     switch (exp->tag) {
       case TNIL: return exp;
-      case TNAT: return exp;
+      case TINT: return exp;
       case TCHR: return exp;
       case TRAT: return exp;
       case TSTR: return exp;
@@ -204,6 +204,93 @@ Data *eval_kw(Data *keyword, Data *args, Data *env) {
 
     return mklambda(params, body, env);
   }
+
+  if (strcmp(kw, "type-of") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *v = eval(fst(args), env);
+    if (v == NULL) return NULL;
+    return mkstr((char*)type_name(v));
+  }
+
+  if (strcmp(kw, "int?") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *v = eval(fst(args), env);
+    if (v == NULL) return NULL;
+    return mkbool(is_int(v));
+  }
+
+  if (strcmp(kw, "rat?") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *v = eval(fst(args), env);
+    if (v == NULL) return NULL;
+    return mkbool(is_rat(v));
+  }
+
+  if (strcmp(kw, "bool?") == 0) { 
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *v = eval(fst(args), env);
+    if (v == NULL) return NULL;
+    return mkbool(is_bool(v)); 
+  }
+
+  if (strcmp(kw, "str?") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *v = eval(fst(args), env);
+    if (v == NULL) return NULL;
+    return mkbool(is_str(v)); 
+  }
+
+  if (strcmp(kw, "symbol?") == 0) { 
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *v = eval(fst(args), env);
+    if (v == NULL) return NULL;
+    return mkbool(is_symbol(v)); 
+  }
+
+  if (strcmp(kw, "pair?") == 0) { 
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *v = eval(fst(args), env);
+    if (v == NULL) return NULL;
+    return mkbool(is_pair(v)); 
+  }
+
+  if (strcmp(kw, "nil?") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *v = eval(fst(args), env);
+    if (v == NULL) return NULL;
+     return mkbool(is_nil(v)); 
+  }
+  
+  if (strcmp(kw, "lambda?") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *v = eval(fst(args), env);
+    if (v == NULL) return NULL;
+    return mkbool(is_lambda(v));
+  }
+
+  if (strcmp(kw, "assert") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *e = fst(args);
+
+    Data *rest = snd(args);
+    if (rest == NULL || is_nil(rest) || !is_duo(rest)) return NULL;
+    Data *t = fst(rest);
+
+    Data *v = eval(e, env);
+    if (v == NULL) return NULL;
+
+    if (t == NULL || t->tag != TSTR || t->sv == NULL) return NULL;
+
+    Tag expected = tag_of_name(t->sv);
+    if (expected == (Tag)-1) return NULL;
+
+    if (!is_type(v, expected)) {
+      printf("[TYPE ERROR] expected %s, got %s\n", t->sv, type_name(v));
+      return NULL;
+    }
+    return v;
+  }
+
   return NULL;
 }
 

@@ -21,32 +21,36 @@ extern Data *Env;
 %token  <ival> NUM BOOL
 %token  <sval> VAR SYM STR
 %token  <rval> RAT
-%type   <pval> Line Expr Atom List Exprs
+%type   <pval> Prog Expr Atom List ExprList
 %%
-Prog  : Lines
-      ;
-Lines :
-      | Line { eval_print($1, Env); } Lines
-      ;
-Line  : Expr '\n' { $$ = $1; }
-      | Expr      { $$ = $1; }
-      ;
-Expr  : Atom { $$ = $1; }
-      | List { $$ = $1; }
-      ;
-Atom  : NUM  { $$ = mknat($1); }
-      | RAT  { $$ = mkrat((Nat)$1.num, (Nat)$1.den); }
-      | VAR  { $$ = mksym($1); }
-      | SYM  { $$ = mksym($1); }
-      | STR  { $$ = mkstr($1); }
-      | BOOL { $$ = mkbool($1); }
-      ;
-List  : '(' Exprs ')' { $$ = $2; }
-      ;
-Exprs : { $$ = mknil(); }
-      | Expr Exprs { $$ = mkduo($1, $2); }
-      ;
+Prog :
+     | Prog Expr               { eval_print($2, Env); }
+     ;
+
+Expr
+  : Atom                    { $$ = $1; }
+  | List                    { $$ = $1; }
+  ;
+
+Atom
+  : NUM                     { $$ = mkint($1); }
+  | RAT                     { $$ = mkrat((Int)$1.num, (Int)$1.den); }
+  | VAR                     { $$ = mksym($1); }
+  | SYM                     { $$ = mksym($1); }
+  | STR                     { $$ = mkstr($1); }
+  | BOOL                    { $$ = mkbool($1); }
+  ;
+
+List
+  : '(' ExprList ')'        { $$ = $2; }
+  ;
+
+ExprList
+  :                         { $$ = mknil(); }
+  | Expr ExprList           { $$ = mkduo($1, $2); }
+  ;
 %%
+
 int eval_print(Data *exp, Data *env) {
   Data *res = eval(exp, env);
   if (res == NULL) puts("UNDEFINED");

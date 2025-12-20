@@ -187,18 +187,14 @@ enum yysymbol_kind_t
   YYSYMBOL_SYM = 6,                        /* SYM  */
   YYSYMBOL_STR = 7,                        /* STR  */
   YYSYMBOL_RAT = 8,                        /* RAT  */
-  YYSYMBOL_9_n_ = 9,                       /* '\n'  */
-  YYSYMBOL_10_ = 10,                       /* '('  */
-  YYSYMBOL_11_ = 11,                       /* ')'  */
-  YYSYMBOL_YYACCEPT = 12,                  /* $accept  */
-  YYSYMBOL_Prog = 13,                      /* Prog  */
-  YYSYMBOL_Lines = 14,                     /* Lines  */
-  YYSYMBOL_15_1 = 15,                      /* $@1  */
-  YYSYMBOL_Line = 16,                      /* Line  */
-  YYSYMBOL_Expr = 17,                      /* Expr  */
-  YYSYMBOL_Atom = 18,                      /* Atom  */
-  YYSYMBOL_List = 19,                      /* List  */
-  YYSYMBOL_Exprs = 20                      /* Exprs  */
+  YYSYMBOL_9_ = 9,                         /* '('  */
+  YYSYMBOL_10_ = 10,                       /* ')'  */
+  YYSYMBOL_YYACCEPT = 11,                  /* $accept  */
+  YYSYMBOL_Prog = 12,                      /* Prog  */
+  YYSYMBOL_Expr = 13,                      /* Expr  */
+  YYSYMBOL_Atom = 14,                      /* Atom  */
+  YYSYMBOL_List = 15,                      /* List  */
+  YYSYMBOL_ExprList = 16                   /* ExprList  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -524,18 +520,18 @@ union yyalloc
 #endif /* !YYCOPY_NEEDED */
 
 /* YYFINAL -- State number of the termination state.  */
-#define YYFINAL  16
+#define YYFINAL  2
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   16
+#define YYLAST   17
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  12
+#define YYNTOKENS  11
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  9
+#define YYNNTS  6
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  18
+#define YYNRULES  14
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  22
+#define YYNSTATES  17
 
 /* YYMAXUTOK -- Last valid token kind.  */
 #define YYMAXUTOK   263
@@ -553,10 +549,10 @@ union yyalloc
 static const yytype_int8 yytranslate[] =
 {
        0,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       9,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-      10,    11,     2,     2,     2,     2,     2,     2,     2,     2,
+       2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
+       9,    10,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
@@ -585,8 +581,8 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int8 yyrline[] =
 {
-       0,    26,    26,    28,    29,    29,    31,    32,    34,    35,
-      37,    38,    39,    40,    41,    42,    44,    46,    47
+       0,    26,    26,    27,    31,    32,    36,    37,    38,    39,
+      40,    41,    45,    49,    50
 };
 #endif
 
@@ -603,8 +599,8 @@ static const char *yysymbol_name (yysymbol_kind_t yysymbol) YY_ATTRIBUTE_UNUSED;
 static const char *const yytname[] =
 {
   "\"end of file\"", "error", "\"invalid token\"", "NUM", "BOOL", "VAR",
-  "SYM", "STR", "RAT", "'\\n'", "'('", "')'", "$accept", "Prog", "Lines",
-  "$@1", "Line", "Expr", "Atom", "List", "Exprs", YY_NULLPTR
+  "SYM", "STR", "RAT", "'('", "')'", "$accept", "Prog", "Expr", "Atom",
+  "List", "ExprList", YY_NULLPTR
 };
 
 static const char *
@@ -614,7 +610,7 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-8)
+#define YYPACT_NINF (-10)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
@@ -628,9 +624,8 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int8 yypact[] =
 {
-      -3,    -8,    -8,    -8,    -8,    -8,    -8,    -3,     8,    -8,
-      -8,     0,    -8,    -8,    -3,     1,    -8,    -3,    -8,    -8,
-      -8,    -8
+     -10,     0,   -10,   -10,   -10,   -10,   -10,   -10,   -10,     7,
+     -10,   -10,   -10,     7,    -9,   -10,   -10
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -638,21 +633,20 @@ static const yytype_int8 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       3,    10,    15,    12,    13,    14,    11,    17,     0,     2,
-       4,     7,     8,     9,    17,     0,     1,     3,     6,    18,
-      16,     5
+       2,     0,     1,     6,    11,     8,     9,    10,     7,    13,
+       3,     4,     5,    13,     0,    14,    12
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-      -8,    -8,    -7,    -8,    -8,    -1,    -8,    -8,     2
+     -10,   -10,     1,   -10,   -10,     4
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int8 yydefgoto[] =
 {
-       0,     8,     9,    17,    10,    11,    12,    13,    15
+       0,     1,    13,    11,    12,    14
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -660,37 +654,36 @@ static const yytype_int8 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int8 yytable[] =
 {
-       1,     2,     3,     4,     5,     6,    14,     7,    16,    18,
-      21,     0,    20,    14,     0,     0,    19
+       2,    16,    10,     3,     4,     5,     6,     7,     8,     9,
+       3,     4,     5,     6,     7,     8,     9,    15
 };
 
 static const yytype_int8 yycheck[] =
 {
-       3,     4,     5,     6,     7,     8,     7,    10,     0,     9,
-      17,    -1,    11,    14,    -1,    -1,    14
+       0,    10,     1,     3,     4,     5,     6,     7,     8,     9,
+       3,     4,     5,     6,     7,     8,     9,    13
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,     3,     4,     5,     6,     7,     8,    10,    13,    14,
-      16,    17,    18,    19,    17,    20,     0,    15,     9,    20,
-      11,    14
+       0,    12,     0,     3,     4,     5,     6,     7,     8,     9,
+      13,    14,    15,    13,    16,    16,    10
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    12,    13,    14,    15,    14,    16,    16,    17,    17,
-      18,    18,    18,    18,    18,    18,    19,    20,    20
+       0,    11,    12,    12,    13,    13,    14,    14,    14,    14,
+      14,    14,    15,    16,    16
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr2[] =
 {
-       0,     2,     1,     0,     0,     3,     2,     1,     1,     1,
-       1,     1,     1,     1,     1,     1,     3,     0,     2
+       0,     2,     0,     2,     1,     1,     1,     1,     1,     1,
+       1,     1,     3,     0,     2
 };
 
 
@@ -1153,92 +1146,80 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-  case 4: /* $@1: %empty  */
-#line 29 "parser.y"
-             { eval_print((yyvsp[0].pval), Env); }
-#line 1160 "y.tab.c"
+  case 3: /* Prog: Prog Expr  */
+#line 27 "parser.y"
+                               { eval_print((yyvsp[0].pval), Env); }
+#line 1153 "y.tab.c"
     break;
 
-  case 6: /* Line: Expr '\n'  */
+  case 4: /* Expr: Atom  */
 #line 31 "parser.y"
-                  { (yyval.pval) = (yyvsp[-1].pval); }
-#line 1166 "y.tab.c"
+                            { (yyval.pval) = (yyvsp[0].pval); }
+#line 1159 "y.tab.c"
     break;
 
-  case 7: /* Line: Expr  */
+  case 5: /* Expr: List  */
 #line 32 "parser.y"
-                  { (yyval.pval) = (yyvsp[0].pval); }
-#line 1172 "y.tab.c"
+                            { (yyval.pval) = (yyvsp[0].pval); }
+#line 1165 "y.tab.c"
     break;
 
-  case 8: /* Expr: Atom  */
-#line 34 "parser.y"
-             { (yyval.pval) = (yyvsp[0].pval); }
-#line 1178 "y.tab.c"
+  case 6: /* Atom: NUM  */
+#line 36 "parser.y"
+                            { (yyval.pval) = mkint((yyvsp[0].ival)); }
+#line 1171 "y.tab.c"
     break;
 
-  case 9: /* Expr: List  */
-#line 35 "parser.y"
-             { (yyval.pval) = (yyvsp[0].pval); }
-#line 1184 "y.tab.c"
-    break;
-
-  case 10: /* Atom: NUM  */
+  case 7: /* Atom: RAT  */
 #line 37 "parser.y"
-             { (yyval.pval) = mknat((yyvsp[0].ival)); }
-#line 1190 "y.tab.c"
+                            { (yyval.pval) = mkrat((Int)(yyvsp[0].rval).num, (Int)(yyvsp[0].rval).den); }
+#line 1177 "y.tab.c"
     break;
 
-  case 11: /* Atom: RAT  */
+  case 8: /* Atom: VAR  */
 #line 38 "parser.y"
-             { (yyval.pval) = mkrat((Nat)(yyvsp[0].rval).num, (Nat)(yyvsp[0].rval).den); }
-#line 1196 "y.tab.c"
+                            { (yyval.pval) = mksym((yyvsp[0].sval)); }
+#line 1183 "y.tab.c"
     break;
 
-  case 12: /* Atom: VAR  */
+  case 9: /* Atom: SYM  */
 #line 39 "parser.y"
-             { (yyval.pval) = mksym((yyvsp[0].sval)); }
-#line 1202 "y.tab.c"
+                            { (yyval.pval) = mksym((yyvsp[0].sval)); }
+#line 1189 "y.tab.c"
     break;
 
-  case 13: /* Atom: SYM  */
+  case 10: /* Atom: STR  */
 #line 40 "parser.y"
-             { (yyval.pval) = mksym((yyvsp[0].sval)); }
-#line 1208 "y.tab.c"
+                            { (yyval.pval) = mkstr((yyvsp[0].sval)); }
+#line 1195 "y.tab.c"
     break;
 
-  case 14: /* Atom: STR  */
+  case 11: /* Atom: BOOL  */
 #line 41 "parser.y"
-             { (yyval.pval) = mkstr((yyvsp[0].sval)); }
-#line 1214 "y.tab.c"
+                            { (yyval.pval) = mkbool((yyvsp[0].ival)); }
+#line 1201 "y.tab.c"
     break;
 
-  case 15: /* Atom: BOOL  */
-#line 42 "parser.y"
-             { (yyval.pval) = mkbool((yyvsp[0].ival)); }
-#line 1220 "y.tab.c"
+  case 12: /* List: '(' ExprList ')'  */
+#line 45 "parser.y"
+                            { (yyval.pval) = (yyvsp[-1].pval); }
+#line 1207 "y.tab.c"
     break;
 
-  case 16: /* List: '(' Exprs ')'  */
-#line 44 "parser.y"
-                      { (yyval.pval) = (yyvsp[-1].pval); }
-#line 1226 "y.tab.c"
+  case 13: /* ExprList: %empty  */
+#line 49 "parser.y"
+                            { (yyval.pval) = mknil(); }
+#line 1213 "y.tab.c"
     break;
 
-  case 17: /* Exprs: %empty  */
-#line 46 "parser.y"
-        { (yyval.pval) = mknil(); }
-#line 1232 "y.tab.c"
-    break;
-
-  case 18: /* Exprs: Expr Exprs  */
-#line 47 "parser.y"
-                   { (yyval.pval) = mkduo((yyvsp[-1].pval), (yyvsp[0].pval)); }
-#line 1238 "y.tab.c"
+  case 14: /* ExprList: Expr ExprList  */
+#line 50 "parser.y"
+                            { (yyval.pval) = mkduo((yyvsp[-1].pval), (yyvsp[0].pval)); }
+#line 1219 "y.tab.c"
     break;
 
 
-#line 1242 "y.tab.c"
+#line 1223 "y.tab.c"
 
       default: break;
     }
@@ -1431,7 +1412,8 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 49 "parser.y"
+#line 52 "parser.y"
+
 
 int eval_print(Data *exp, Data *env) {
   Data *res = eval(exp, env);

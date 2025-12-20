@@ -8,8 +8,8 @@
 
 DIGIT                            [0-9]
 LETTER                           [a-zA-Z]
+ID                               {LETTER}({LETTER}|{DIGIT}|[-_?])*
 SYMBOL                           [-=+*/<>]
-ID                               {LETTER}({LETTER}|{DIGIT})*
 STRING                           \"[^"\n]*\"
 TRUE                             "#t"
 FALSE                            "#f"
@@ -37,8 +37,9 @@ FALSE                            "#f"
 
 "("                              { return '('; }
 ")"                              { return ')'; }
-[ \t]+                         {}
-\n                               { return '\n'; }
+[ \t]+                           {}
+";"[^\n]*                        {}
+\n                               {}
 .                                { return yytext[0]; }
 %%
 
