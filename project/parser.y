@@ -19,7 +19,7 @@ extern Data *Env;
   Rat rval;
 }
 %token  <ival> NUM BOOL
-%token  <sval> VAR SYM STR
+%token  <sval> VAR SYM STR KEY
 %token  <rval> RAT
 %type   <pval> Prog Expr Atom List ExprList
 %%
@@ -39,6 +39,7 @@ Atom
   | SYM                     { $$ = mksym($1); }
   | STR                     { $$ = mkstr($1); }
   | BOOL                    { $$ = mkbool($1); }
+  | KEY                     { $$ = mksym($1); }
   ;
 
 List
@@ -53,7 +54,7 @@ ExprList
 
 int eval_print(Data *exp, Data *env) {
   Data *res = eval(exp, env);
-  if (res == NULL) puts("UNDEFINED");
+  if (res == NULL) puts(">> UNDEFINED");
   else {
     pr_data(res);
     puts("");

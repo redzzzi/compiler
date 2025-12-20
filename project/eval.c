@@ -285,7 +285,7 @@ Data *eval_kw(Data *keyword, Data *args, Data *env) {
     if (expected == (Tag)-1) return NULL;
 
     if (!is_type(v, expected)) {
-      printf("[TYPE ERROR] expected %s, got %s\n", t->sv, type_name(v));
+      printf(">> TYPE ERROR: expected %s, but this is %s\n!", t->sv, type_name(v));
       return NULL;
     }
     return v;

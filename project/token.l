@@ -5,7 +5,7 @@
 #include "env.h"
 #include "y.tab.h"
 %}
-
+ 
 DIGIT                            [0-9]
 LETTER                           [a-zA-Z]
 ID                               {LETTER}({LETTER}|{DIGIT}|[-_?])*
@@ -13,6 +13,10 @@ SYMBOL                           [-=+*/<>]
 STRING                           \"[^"\n]*\"
 TRUE                             "#t"
 FALSE                            "#f"
+KEYWORD                         (
+  "quote"|"="|"if"|"cond"|"lambda"|"and"|"or"|"not"|"print"|"type-of" \
+           |"int?"|"rat?"|"bool?"|"str?"|"symbol?"|"pair?"|"nil?"|"lambda?"|"assert"
+)   
 
 %%
 {DIGIT}+\/{DIGIT}+               {
@@ -23,6 +27,7 @@ FALSE                            "#f"
   return RAT;
 }
 {DIGIT}+                         { yylval.ival = atoi(yytext); return NUM; }
+{KEYWORD}                        { yylval.sval = strdup(yytext); return KEY; }
 {ID}                             { yylval.sval = strdup(yytext); return VAR; }
 {SYMBOL}+                        { yylval.sval = strdup(yytext); return SYM; }
 {STRING}                         {
