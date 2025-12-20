@@ -1,9 +1,9 @@
 #ifndef __DATA_H__
 #define __DATA_H__
 
-typedef enum { TNAT, TCHR, TSTR, TSYM, TNIL, TDUO, TBOP, TBOOL, TRAT } Tag;
+typedef enum { TNAT, TCHR, TSTR, TSYM, TNIL, TDUO, TBOP, TBOOL, TRAT, TLAMB } Tag;
 
-typedef unsigned int Nat;
+typedef int Nat;
 typedef char Chr;
 typedef char *Str;
 typedef struct _Pair *Duo;
@@ -16,7 +16,7 @@ typedef struct _Data {
     Chr cv;
     Duo pv;
     Str sv;
-    Bop fv; // lab09
+    Bop fv;
   };
 } Data;
 
@@ -38,6 +38,7 @@ Data *mkduo(Data *a, Data *b);
 Data *mkbop(Bop fn);
 Data *mkbool(Nat n);
 Data *mkrat(Nat num, Nat den);
+Data *mklambda(Data *params, Data *body, Data *env);
 
 Data *fst(Data *duo);
 Data *snd(Data *duo);

@@ -169,48 +169,132 @@ Data *bop_div(Data *as) {
 
 Data *bop_ge(Data *as) {
   if (is_nil(as) || !is_duo(as)) return NULL;
+
   Data *first = fst(as);
   Data *rest = snd(as);
   if (is_nil(rest)) return mkbool(1);
 
+  if (rest == NULL || !is_duo(rest)) return NULL;
   Data *second = fst(rest);
-  if (first->tag != TNAT || second->tag != TNAT) return NULL;
-  
-  return mkbool(first->nv >= second->nv);
+
+  long long an, ad, bn, bd;
+
+  if (first == NULL) return NULL;
+  if (first->tag == TNAT) {
+    an = (long long)first->nv; ad = 1;
+  } else if (first->tag == TRAT) {
+    Data *n = fst(first), *d = snd(first);
+    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    an = (long long)n->nv; ad = (long long)d->nv;
+  } else return NULL;
+
+  if (second == NULL) return NULL;
+  if (second->tag == TNAT) {
+    bn = (long long)second->nv; bd = 1;
+  } else if (second->tag == TRAT) {
+    Data *n = fst(second), *d = snd(second);
+    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    bn = (long long)n->nv; bd = (long long)d->nv;
+  } else return NULL;
+
+  return mkbool(an * bd >= bn * ad);
 }
 
 Data *bop_g(Data *as) {
   if (is_nil(as) || !is_duo(as)) return NULL;
+
   Data *first = fst(as);
   Data *rest = snd(as);
   if (is_nil(rest)) return mkbool(1);
 
+  if (rest == NULL || !is_duo(rest)) return NULL;
   Data *second = fst(rest);
-  if (first->tag != TNAT || second->tag != TNAT) return NULL;
-  
-  return mkbool(first->nv > second->nv);
+
+  long long an, ad, bn, bd;
+
+  if (first == NULL) return NULL;
+  if (first->tag == TNAT) {
+    an = (long long)first->nv; ad = 1;
+  } else if (first->tag == TRAT) {
+    Data *n = fst(first), *d = snd(first);
+    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    an = (long long)n->nv; ad = (long long)d->nv;
+  } else return NULL;
+
+  if (second == NULL) return NULL;
+  if (second->tag == TNAT) {
+    bn = (long long)second->nv; bd = 1;
+  } else if (second->tag == TRAT) {
+    Data *n = fst(second), *d = snd(second);
+    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    bn = (long long)n->nv; bd = (long long)d->nv;
+  } else return NULL;
+
+  return mkbool(an * bd > bn * ad);
 }
 
 Data *bop_le(Data *as) {
   if (is_nil(as) || !is_duo(as)) return NULL;
+
   Data *first = fst(as);
   Data *rest = snd(as);
   if (is_nil(rest)) return mkbool(1);
 
+  if (rest == NULL || !is_duo(rest)) return NULL;
   Data *second = fst(rest);
-  if (first->tag != TNAT || second->tag != TNAT) return NULL;
-  
-  return mkbool(first->nv <= second->nv);
+
+  long long an, ad, bn, bd;
+
+  if (first == NULL) return NULL;
+  if (first->tag == TNAT) {
+    an = (long long)first->nv; ad = 1;
+  } else if (first->tag == TRAT) {
+    Data *n = fst(first), *d = snd(first);
+    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    an = (long long)n->nv; ad = (long long)d->nv;
+  } else return NULL;
+
+  if (second == NULL) return NULL;
+  if (second->tag == TNAT) {
+    bn = (long long)second->nv; bd = 1;
+  } else if (second->tag == TRAT) {
+    Data *n = fst(second), *d = snd(second);
+    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    bn = (long long)n->nv; bd = (long long)d->nv;
+  } else return NULL;
+
+  return mkbool(an * bd <= bn * ad);
 }
 
 Data *bop_l(Data *as) {
   if (is_nil(as) || !is_duo(as)) return NULL;
+
   Data *first = fst(as);
   Data *rest = snd(as);
   if (is_nil(rest)) return mkbool(1);
 
+  if (rest == NULL || !is_duo(rest)) return NULL;
   Data *second = fst(rest);
-  if (first->tag != TNAT || second->tag != TNAT) return NULL;
-  
-  return mkbool(first->nv < second->nv);
+
+  long long an, ad, bn, bd;
+
+  if (first == NULL) return NULL;
+  if (first->tag == TNAT) {
+    an = (long long)first->nv; ad = 1;
+  } else if (first->tag == TRAT) {
+    Data *n = fst(first), *d = snd(first);
+    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    an = (long long)n->nv; ad = (long long)d->nv;
+  } else return NULL;
+
+  if (second == NULL) return NULL;
+  if (second->tag == TNAT) {
+    bn = (long long)second->nv; bd = 1;
+  } else if (second->tag == TRAT) {
+    Data *n = fst(second), *d = snd(second);
+    if (n == NULL || d == NULL || n->tag != TNAT || d->tag != TNAT || d->nv == 0) return NULL;
+    bn = (long long)n->nv; bd = (long long)d->nv;
+  } else return NULL;
+
+  return mkbool(an * bd < bn * ad);
 }

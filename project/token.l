@@ -32,10 +32,12 @@ FALSE                            "#f"
   yylval.sval[len] = '\0';
   return STR;
 }
+{TRUE}                           { yylval.ival = 1; return BOOL; }
+{FALSE}                          { yylval.ival = 0; return BOOL; }
 
 "("                              { return '('; }
 ")"                              { return ')'; }
-[ \t]+                           {}
+[ \t]+                         {}
 \n                               { return '\n'; }
 .                                { return yytext[0]; }
 %%

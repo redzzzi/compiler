@@ -1,11 +1,47 @@
 #include <stdio.h>
 #include <string.h>
-
 #include "eval.h"
 #include "env.h"
 #include "data.h"
 
-// eval - apply 구조로 변경
+static int is_false(Data *v) {
+  return (v != NULL && v->tag == TBOOL && v->nv == 0);
+}
+
+static int all_symbols(Data *params) {
+  Data *cur = params;
+  while (cur != NULL && !is_nil(cur)) {
+    if (!is_duo(cur)) return 0;
+    Data *p = fst(cur);
+    if (p == NULL || p->tag != TSYM) return 0;
+    cur = snd(cur);
+  }
+  return 1;
+}
+
+static Data *bind_params(Data *callEnv, Data *params, Data *args) {
+  Data *p = params;
+  Data *a = args;
+
+  while (p != NULL && !is_nil(p)) {
+    if (!is_duo(p)) return NULL;                
+    if (a == NULL || is_nil(a) || !is_duo(a)) return NULL; 
+
+    Data *name = fst(p);
+    if (name == NULL || name->tag != TSYM || name->sv == NULL) return NULL;
+
+    Data *val = fst(a);
+    envset(callEnv, name, val);
+
+    p = snd(p);
+    a = snd(a);
+  }
+
+  if (a != NULL && !is_nil(a)) return NULL;
+
+  return callEnv;
+}
+
 
 Data *eval(Data *exp, Data *env) {
   if (exp == NULL) return NULL; 
@@ -15,12 +51,14 @@ Data *eval(Data *exp, Data *env) {
       case TNAT: return exp;
       case TCHR: return exp;
       case TRAT: return exp;
+      case TSTR: return exp;
+      case TBOOL: return exp;
+      case TBOP: return exp;
+      case TLAMB: return exp;
       case TSYM: {
         Data *val = envget(env, exp);
         return val;
       }
-      case TSTR: return exp;
-      case TBOOL: return exp;
     }
   }
   if (!is_duo(exp)) return NULL;
@@ -43,14 +81,12 @@ Data *eval_kw(Data *keyword, Data *args, Data *env) {
   if (!is_symbol(keyword)) return NULL;
   const char *kw = keyword->sv;
   if (strcmp(kw, "quote") == 0) {
-    if (args == NULL || is_nil(args)) {
-      return mknil();
-    }
+    if (args == NULL || is_nil(args)) return mknil();
     Data *expr = fst(args);
     return expr;
-  } else if (strcmp(kw, "cons") == 0) {
-    printf("THIS IS CONS OPERATION.\n");
-  } else if (strcmp(kw, "=") == 0) {
+  }
+  
+  if (strcmp(kw, "=") == 0) {
     if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
     Data *name = fst(args);
     Data *value = snd(args);
@@ -62,7 +98,112 @@ Data *eval_kw(Data *keyword, Data *args, Data *env) {
     if (value_exp_value == NULL) return NULL;
     envset(env, name, value_exp_value);
     return env;
+  }
+  
+  if (strcmp(kw, "if") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+
+    Data *condExp = fst(args);
+    Data *rest1 = snd(args);
+    if (rest1 == NULL || is_nil(rest1) || !is_duo(rest1)) return NULL;
+
+    Data *thenExp = fst(rest1);
+    Data *rest2 = snd(rest1);
+    if (rest2 == NULL || is_nil(rest2) || !is_duo(rest2)) return NULL;
+
+    Data *elseExp = fst(rest2);
+
+    Data *condVal = eval(condExp, env);
+    if (condVal == NULL) return NULL;
+
+    return is_false(condVal) ? eval(elseExp, env) : eval(thenExp, env);
   } 
+  
+  if (strcmp(kw, "not") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *v = eval(fst(args), env);
+    if (v == NULL) return NULL;
+    return mkbool(is_false(v) ? 1 : 0);
+  }
+  
+  if (strcmp(kw, "and") == 0) {
+    Data *cur = args;
+    if (cur == NULL || is_nil(cur)) return mkbool(1);
+
+    Data *last = mkbool(1);
+    while (cur != NULL && !is_nil(cur)) {
+      if (!is_duo(cur)) return NULL;
+      Data *v = eval(fst(cur), env);
+      if (v == NULL) return NULL;
+      if (is_false(v)) return mkbool(0);
+      last = v;
+      cur = snd(cur);
+    }
+    return last;
+  }
+  
+  if (strcmp(kw, "or") == 0) {
+    Data *cur = args;
+    if (cur == NULL || is_nil(cur)) return mkbool(0);
+
+    while (cur != NULL && !is_nil(cur)) {
+      if (!is_duo(cur)) return NULL;
+      Data *v = eval(fst(cur), env);
+      if (v == NULL) return NULL;
+      if (!is_false(v)) return v;
+      cur = snd(cur);
+    }
+    return mkbool(0);
+  }
+  
+  if (strcmp(kw, "cond") == 0) {
+    Data *clauses = args;
+    while (clauses != NULL && !is_nil(clauses)) {
+      if (!is_duo(clauses)) return NULL;
+      Data *clause = fst(clauses);
+      if (clause == NULL || !is_duo(clause)) return NULL;
+
+      Data *testExp = fst(clause);
+      Data *rest = snd(clause);
+      if (rest == NULL || is_nil(rest) || !is_duo(rest)) return NULL;
+      Data *exprExp = fst(rest);
+
+      int isElse = (is_symbol(testExp) && testExp->sv && strcmp(testExp->sv, "else") == 0);
+      if (isElse) return eval(exprExp, env);
+
+      Data *condVal = eval(testExp, env);
+      if (condVal == NULL) return NULL;
+      int isFalse = (condVal->tag == TBOOL && condVal->nv == 0);
+      if (!isFalse) return eval(exprExp, env);
+
+      clauses = snd(clauses);
+    }
+    return mknil();
+  }
+  
+  if (strcmp(kw, "print") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *v = eval(fst(args), env);
+    if (v == NULL) return NULL;
+    pr_data(v);
+    puts("");
+    return env;
+  }
+
+  if (strcmp(kw, "lambda") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+
+    Data *params = fst(args);
+    Data *rest = snd(args);
+    if (rest == NULL || is_nil(rest) || !is_duo(rest)) return NULL;
+
+    Data *body = fst(rest);
+
+    if (!is_list(params)) return NULL;
+    if (!all_symbols(params)) return NULL;
+
+    return mklambda(params, body, env);
+  }
   return NULL;
 }
 
@@ -80,6 +221,22 @@ static Data *eval_list(Data *exps, Data *env) {
 
 static Data *apply(Data *fn, Data *args, Data *env) {
   if (fn == NULL) return NULL;
+
   if (fn->tag == TBOP && fn->fv != NULL) return fn->fv(args);
+
+  if (fn->tag == TLAMB) {
+    Data *params = fst(fn);
+    Data *in = snd(fn);
+    if (in == NULL || !is_duo(in)) return NULL;
+
+    Data *body = fst(in);
+    Data *defenv = snd(in);
+    Data *callEnv = mkenv(defenv);
+
+    if (bind_params(callEnv, params, args) == NULL) return NULL;
+
+    return eval(body, callEnv);
+  }
+
   return NULL;
 }

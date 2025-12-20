@@ -29,6 +29,7 @@ Lines :
       | Line { eval_print($1, Env); } Lines
       ;
 Line  : Expr '\n' { $$ = $1; }
+      | Expr      { $$ = $1; }
       ;
 Expr  : Atom { $$ = $1; }
       | List { $$ = $1; }

@@ -1,10 +1,11 @@
-#include <stdio.h> // lab09
+#include <stdio.h>
 #include <malloc.h>
 #include <string.h>
 #include "data.h"
 
-const char *keywords[3] = { "quote", "=", NULL };
+const char *keywords[10] = { "quote", "=", "if", "cond", "lambda", "and", "or", "not", "print", NULL };
 static Data nil = { .tag = TNIL };
+static inline Nat iabs(Nat x) { return x < 0 ? -x : x; }
 
 Data *mknat(Nat n) {
   Data *d = malloc(sizeof(Data));
@@ -44,7 +45,7 @@ Data *mkduo(Data *car, Data *cdr) {
   return d;
 }
 
-Data *mkbop(Bop fn) { // lab09
+Data *mkbop(Bop fn) {
   Data *d = malloc(sizeof(Data));
   d->tag = TBOP;
   d->fv = fn;
@@ -59,17 +60,21 @@ Data *d = (Data *)malloc(sizeof(Data));
 }
 
 Nat gcd(Nat a, Nat b) {
+  a = iabs(a);
+  b = iabs(b);
   while (b != 0) {
     Nat tmp = a % b;
     a = b;
     b = tmp;
   }
-  return a;
+  return a == 0 ? 1 : a;
 }
 
 // 분수 생성
 Data *mkrat(Nat num, Nat den) {
   if (den == 0) return NULL;
+  if (num == 0) return mknat(0);
+  if (den < 0) { den = -den; num = -num; }
   Nat common = gcd(num, den);
   num /= common;
   den /= common;
@@ -77,6 +82,13 @@ Data *mkrat(Nat num, Nat den) {
   Data *d = mkduo(mknat(num), mknat(den));
   d->tag = TRAT;
   return d;
+}
+
+Data *mklambda(Data *params, Data *body, Data *env) {
+  Data *in = mkduo(body, env);
+  Data *out = mkduo(params, in);
+  out->tag = TLAMB;
+  return out;
 }
 
 Data *mknil() { return &nil; }
@@ -119,7 +131,8 @@ int pr_ast(Data *root) {
 
       return 0;
     }
-    case TBOP: printf("<bop>"); return 0; // lab09
+    case TBOP: printf("<bop>"); return 0;
+    case TLAMB: printf("<lambda>"); return 0;
     default: 
       printf("UNDEFINED");
       return 0;
@@ -149,7 +162,10 @@ int pr_atom(Data *d) {
     case TNIL:
       printf("()");
       break;
-    case TBOP: // lab09            
+    case TBOP:
+      printf("<bop>");
+      break;
+    case TLAMB:
       printf("<bop>");
       break;
     default:
