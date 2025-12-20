@@ -1,7 +1,7 @@
 #ifndef __DATA_H__
 #define __DATA_H__
 
-typedef enum { TNAT, TCHR, TSTR, TSYM, TNIL, TDUO, TBOP } Tag;
+typedef enum { TNAT, TCHR, TSTR, TSYM, TNIL, TDUO, TBOP, TBOOL } Tag;
 
 typedef unsigned int Nat;
 typedef char Chr;
@@ -31,6 +31,7 @@ Data *mksym(Str s);
 Data *mknil();
 Data *mkduo(Data *a, Data *b);
 Data *mkbop(Bop fn);
+Data *mkbool(Nat n);
 
 Data *fst(Data *duo);
 Data *snd(Data *duo);

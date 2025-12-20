@@ -19,6 +19,7 @@ Data *eval(Data *exp, Data *env) {
         Data *val = envget(env, exp);
         return val;
       }
+      case TBOOL: return exp;
     }
   }
   if (!is_duo(exp)) return NULL;
@@ -47,7 +48,6 @@ Data *eval_kw(Data *keyword, Data *args, Data *env) {
     Data *expr = fst(args);
     return expr;
   } else if (strcmp(kw, "cons") == 0) {
-    // 내장 함수 추가하기
     printf("THIS IS CONS OPERATION.\n");
   } else if (strcmp(kw, "=") == 0) {
     if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
@@ -62,11 +62,41 @@ Data *eval_kw(Data *keyword, Data *args, Data *env) {
     envset(env, name, value_exp_value);
     return env;
   } else if (strcmp(kw, "+") == 0) {
-    // 내장 함수 추가하기
     printf("THIS IS + OPERATION.\n");
   } else if (strcmp(kw, "*") == 0) {
-    // 내장 함수 추가하기
     printf("THIS IS * OPERATION.\n");
+  } else if (strcmp(kw, ">=") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *val1 = eval(fst(args), env);
+    Data *val2 = eval(fst(snd(args)), env);
+
+    if (val1->tag == TNAT && val2->tag == TNAT) {
+      return mkbool(val1->nv >= val2->nv);
+    }
+  } else if (strcmp(kw, ">") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *val1 = eval(fst(args), env);
+    Data *val2 = eval(fst(snd(args)), env);
+
+    if (val1->tag == TNAT && val2->tag == TNAT) {
+      return mkbool(val1->nv >= val2->nv);
+    }
+  } else if (strcmp(kw, "<") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *val1 = eval(fst(args), env);
+    Data *val2 = eval(fst(snd(args)), env);
+
+    if (val1->tag == TNAT && val2->tag == TNAT) {
+      return mkbool(val1->nv < val2->nv);
+    }
+  } else if (strcmp(kw, "<=") == 0) {
+    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
+    Data *val1 = eval(fst(args), env);
+    Data *val2 = eval(fst(snd(args)), env);
+
+    if (val1->tag == TNAT && val2->tag == TNAT) {
+      return mkbool(val1->nv <= val2->nv);
+    }
   }
   return NULL;
 }

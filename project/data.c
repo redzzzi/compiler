@@ -3,7 +3,7 @@
 #include <string.h>
 #include "data.h"
 
-const char *keywords[3] = { "quote", "=", NULL };
+const char *keywords[7] = { "quote", "=", ">=", ">", "<", "<=", NULL };
 static Data nil = { .tag = TNIL };
 
 Data *mknat(Nat n) {
@@ -48,6 +48,13 @@ Data *mkbop(Bop fn) { // lab09
   Data *d = malloc(sizeof(Data));
   d->tag = TBOP;
   d->fv = fn;
+  return d;
+}
+
+Data *mkbool(Nat n) {
+Data *d = (Data *)malloc(sizeof(Data));
+  d->tag = TBOOL;
+  d->nv = n;
   return d;
 }
 
@@ -108,6 +115,9 @@ int pr_atom(Data *d) {
     case TSTR:
     case TSYM:
       printf("%s", d->sv);
+      break;
+    case TBOOL:
+      printf("%s", d->nv ? "#t" : "#f");
       break;
     case TNIL:
       printf("()");

@@ -17,7 +17,7 @@ extern Data *Env;
   int ival;
   Data *pval;
 }
-%token  <ival> NUM
+%token  <ival> NUM BOOL
 %token  <sval> VAR SYM STR
 %type   <pval> Line Expr Atom List Exprs
 %%
@@ -31,10 +31,11 @@ Line  : Expr '\n' { $$ = $1; }
 Expr  : Atom { $$ = $1; }
       | List { $$ = $1; }
       ;
-Atom  : NUM { $$ = mknat($1); }
-      | VAR { $$ = mksym($1); }
-      | SYM { $$ = mksym($1); }
-      | STR { $$ = mkstr($1); }
+Atom  : NUM  { $$ = mknat($1); }
+      | VAR  { $$ = mksym($1); }
+      | SYM  { $$ = mksym($1); }
+      | STR  { $$ = mkstr($1); }
+      | BOOL { $$ = mkbool($1); }
       ;
 List  : '(' Exprs ')' { $$ = $2; }
       ;
