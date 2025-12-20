@@ -3,7 +3,7 @@
 #include <string.h>
 #include "data.h"
 
-const char *keywords[20] = { "quote", "=", "if", "cond", "lambda", "and", "or", "not", "print", "type-of", "int?", "rat?", "bool?", "str?", "symbol?", "pair?", "nil?", "lambda?", "assert", NULL };
+const char *keywords[20] = { "quote", "=", "if", "cond", "lambda", "and", "or", "not", "print", "type-of", "int?", "rat?", "bool?", "str?", "pair?", "nil?", "lambda?", "assert", NULL };
 static Data nil = { .tag = TNIL };
 static inline Int iabs(Int x) { return x < 0 ? -x : x; }
 

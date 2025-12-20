@@ -240,13 +240,6 @@ Data *eval_kw(Data *keyword, Data *args, Data *env) {
     return mkbool(is_str(v)); 
   }
 
-  if (strcmp(kw, "symbol?") == 0) { 
-    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
-    Data *v = eval(fst(args), env);
-    if (v == NULL) return NULL;
-    return mkbool(is_symbol(v)); 
-  }
-
   if (strcmp(kw, "pair?") == 0) { 
     if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
     Data *v = eval(fst(args), env);
