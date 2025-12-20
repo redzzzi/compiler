@@ -24,7 +24,7 @@ extern Data *Env;
 %type   <pval> Prog Expr Atom List ExprList
 %%
 Prog :
-     | Prog Expr               { eval_print($2, Env); }
+     | Prog Expr            { eval_print($2, Env); }
      ;
 
 Expr

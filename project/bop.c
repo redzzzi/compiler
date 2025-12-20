@@ -119,7 +119,6 @@ Data *bop_div(Data *as) {
   Int den_acc;
 
   if (first->tag == TINT) {
-    if (first->nv == 0) return NULL;
     num_acc = first->nv;
     den_acc = 1;
   } else {
@@ -154,6 +153,7 @@ Data *bop_div(Data *as) {
     } else {
       v_num = fst(v)->nv;
       v_den = snd(v)->nv;
+      if (v_den == 0) return NULL;
     }
 
     if (v_num == 0) return NULL;

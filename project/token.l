@@ -6,39 +6,36 @@
 #include "y.tab.h"
 %}
  
-DIGIT                            [0-9]
-LETTER                           [a-zA-Z]
-ID                               {LETTER}({LETTER}|{DIGIT}|[-_?])*
-SYMBOL                           [-=+*/<>]
-STRING                           \"[^"\n]*\"
-TRUE                             "#t"
-FALSE                            "#f"
-KEYWORD                         (
-  "quote"|"="|"if"|"cond"|"lambda"|"and"|"or"|"not"|"print"|"type-of" \
-           |"int?"|"rat?"|"bool?"|"str?"|"symbol?"|"pair?"|"nil?"|"lambda?"|"assert"
-)   
+digit                             [0-9]
+letter                            [a-zA-Z]
+id                                {letter}({letter}|{digit}|[-_?])*
+symbol                            [-=+*/<>]
+string                            \"[^"\n]*\"
+true                              "#t"
+false                             "#f"
+keywords                          ("quote"|"="|"if"|"cond"|"lambda"|"and"|"or"|"not"|"print"|"type-of"|"int?"|"rat?"|"bool?"|"str?"|"symbol?"|"pair?"|"nil?"|"lambda?"|"assert")
 
 %%
-{DIGIT}+\/{DIGIT}+               {
+{digit}+\/{digit}+               {
   int num = 0, den = 1;
   if (sscanf(yytext, "%d/%d", &num, &den) != 2 || den == 0) return 0;
   yylval.rval.num = num;
   yylval.rval.den = den;
   return RAT;
 }
-{DIGIT}+                         { yylval.ival = atoi(yytext); return NUM; }
-{KEYWORD}                        { yylval.sval = strdup(yytext); return KEY; }
-{ID}                             { yylval.sval = strdup(yytext); return VAR; }
-{SYMBOL}+                        { yylval.sval = strdup(yytext); return SYM; }
-{STRING}                         {
+{digit}+                         { yylval.ival = atoi(yytext); return NUM; }
+{keywords}                       { yylval.sval = strdup(yytext); return KEY; }
+{id}                             { yylval.sval = strdup(yytext); return VAR; }
+{symbol}+                        { yylval.sval = strdup(yytext); return SYM; }
+{string}                         {
   int len = yyleng - 2;
   yylval.sval = (char*)malloc(len+1);
   strncpy(yylval.sval, yytext+1, len);
   yylval.sval[len] = '\0';
   return STR;
 }
-{TRUE}                           { yylval.ival = 1; return BOOL; }
-{FALSE}                          { yylval.ival = 0; return BOOL; }
+{true}                           { yylval.ival = 1; return BOOL; }
+{false}                          { yylval.ival = 0; return BOOL; }
 
 "("                              { return '('; }
 ")"                              { return ')'; }
