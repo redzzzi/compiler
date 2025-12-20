@@ -7,7 +7,7 @@
 
 DIGIT                            [0-9]
 LETTER                           [a-zA-Z]
-SYMBOL                           [=*+<>]
+SYMBOL                           [-=+*/<>]
 ID                               {LETTER}({LETTER}|{DIGIT})*
 STRING                           \"[^"\n]*\"
 TRUE                             "#t"

@@ -3,7 +3,7 @@
 #include <string.h>
 #include "data.h"
 
-const char *keywords[7] = { "quote", "=", ">=", ">", "<", "<=", NULL };
+const char *keywords[3] = { "quote", "=", NULL };
 static Data nil = { .tag = TNIL };
 
 Data *mknat(Nat n) {

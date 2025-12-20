@@ -61,43 +61,7 @@ Data *eval_kw(Data *keyword, Data *args, Data *env) {
     if (value_exp_value == NULL) return NULL;
     envset(env, name, value_exp_value);
     return env;
-  } else if (strcmp(kw, "+") == 0) {
-    printf("THIS IS + OPERATION.\n");
-  } else if (strcmp(kw, "*") == 0) {
-    printf("THIS IS * OPERATION.\n");
-  } else if (strcmp(kw, ">=") == 0) {
-    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
-    Data *val1 = eval(fst(args), env);
-    Data *val2 = eval(fst(snd(args)), env);
-
-    if (val1->tag == TNAT && val2->tag == TNAT) {
-      return mkbool(val1->nv >= val2->nv);
-    }
-  } else if (strcmp(kw, ">") == 0) {
-    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
-    Data *val1 = eval(fst(args), env);
-    Data *val2 = eval(fst(snd(args)), env);
-
-    if (val1->tag == TNAT && val2->tag == TNAT) {
-      return mkbool(val1->nv >= val2->nv);
-    }
-  } else if (strcmp(kw, "<") == 0) {
-    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
-    Data *val1 = eval(fst(args), env);
-    Data *val2 = eval(fst(snd(args)), env);
-
-    if (val1->tag == TNAT && val2->tag == TNAT) {
-      return mkbool(val1->nv < val2->nv);
-    }
-  } else if (strcmp(kw, "<=") == 0) {
-    if (args == NULL || is_nil(args) || !is_duo(args)) return NULL;
-    Data *val1 = eval(fst(args), env);
-    Data *val2 = eval(fst(snd(args)), env);
-
-    if (val1->tag == TNAT && val2->tag == TNAT) {
-      return mkbool(val1->nv <= val2->nv);
-    }
-  }
+  } 
   return NULL;
 }
 
