@@ -190,7 +190,7 @@ int pr_atom(Data *d) {
 
   switch (d->tag) {
     case TINT:
-      printf("%u", d->nv);
+      printf("%d", d->nv);
       break;
     case TCHR:
       printf("%c", d->cv);
