@@ -59,8 +59,9 @@ if (is_nil(as)) return NULL;
   Data *rest = snd(as);
   
   if (is_nil(rest)) {
-    if (first->tag == TINT) return mkint(-(first->nv));
-    return mkrat(-(fst(first)->nv), snd(first)->nv);
+    Int n = (first->tag == TINT) ? first->nv : fst(first)->nv;
+    Int d = (first->tag == TINT) ? 1 : snd(first)->nv;
+    return mkrat(-n, d); 
   }
 
   Int num_acc = (first->tag == TINT) ? first->nv : fst(first)->nv;
