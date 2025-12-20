@@ -50,7 +50,7 @@ Exprs : { $$ = mknil(); }
 int eval_print(Data *exp, Data *env) {
   Data *res = eval(exp, env);
   if (res == NULL) puts("UNDEFINED");
-  else if (res != env) {
+  else {
     pr_data(res);
     puts("");
   }

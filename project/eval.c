@@ -97,7 +97,7 @@ Data *eval_kw(Data *keyword, Data *args, Data *env) {
     Data *value_exp_value = eval(exp_value, env);
     if (value_exp_value == NULL) return NULL;
     envset(env, name, value_exp_value);
-    return env;
+    return value_exp_value;
   }
   
   if (strcmp(kw, "if") == 0) {
@@ -226,16 +226,12 @@ static Data *apply(Data *fn, Data *args, Data *env) {
 
   if (fn->tag == TLAMB) {
     Data *params = fst(fn);
-    Data *in = snd(fn);
-    if (in == NULL || !is_duo(in)) return NULL;
+    Data *body = fst(snd(fn));
+    Data *defenv = snd(snd(fn));
 
-    Data *body = fst(in);
-    Data *defenv = snd(in);
-    Data *callEnv = mkenv(defenv);
-
+    Data *callEnv = mkenv(defenv); 
     if (bind_params(callEnv, params, args) == NULL) return NULL;
-
-    return eval(body, callEnv);
+    return eval(body, callEnv); 
   }
 
   return NULL;

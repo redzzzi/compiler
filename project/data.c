@@ -162,12 +162,12 @@ int pr_atom(Data *d) {
     case TNIL:
       printf("()");
       break;
-    case TBOP:
-      printf("<bop>");
-      break;
-    case TLAMB:
-      printf("<bop>");
-      break;
+    // case TBOP:
+    //   printf("<bop>");
+    //   break;
+    // case TLAMB:
+    //   printf("<lambda>");
+    //   break;
     default:
       printf("UNDEFINED");
       break;
